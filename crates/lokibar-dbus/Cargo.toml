@@ -1,0 +1,27 @@
+[package]
+name = "lokibar-dbus"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+publish = false
+description = "D-Bus backends for lokibar: MPRIS, StatusNotifierItem tray, notifications"
+
+# Standalone: builds on its own, outside the parent package.
+[workspace]
+
+[dependencies]
+futures-util = { version = "0.3", default-features = false }
+png = "0.18"
+zbus = { version = "6.11", default-features = false, features = ["default-rt", "proxy", "service"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+
+[dev-dependencies]
+png = "0.18"
