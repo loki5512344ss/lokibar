@@ -24,6 +24,7 @@ pub enum Data {
     /// Whether the idle daemon is stopped.
     Caffeine(bool),
     Streams(Vec<super::audio::Stream>),
+    Sinks(Vec<super::audio::Sink>),
     Keyboard(super::kb::Loaded),
 }
 

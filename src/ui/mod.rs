@@ -8,7 +8,7 @@ pub mod theme;
 
 use crate::sys::{
     apps::{Category, Entry},
-    audio::Stream,
+    audio::{Sink, Stream},
     data::{Reading, clips::Clip, lyrics::Lyrics, net, walls::Wall, weather::Weather},
     kb::Board,
     stats::Stats,
@@ -144,6 +144,8 @@ pub enum Action {
         width: f32,
     },
     MuteStream(usize),
+    /// Sends the sound to the output with this index.
+    Output(usize),
     /// Ends a program from the system tab.
     Kill(usize),
     /// The headset picture, which turns when dragged.
@@ -212,6 +214,7 @@ pub struct Model {
     pub picked: Option<usize>,
     pub system: SystemInfo,
     pub streams: Vec<Stream>,
+    pub sinks: Vec<Sink>,
     /// Frame of the headset picture.
     pub turn: usize,
     /// Program whose kill button was pressed once.

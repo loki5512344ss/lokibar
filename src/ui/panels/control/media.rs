@@ -1,4 +1,4 @@
-//! Headset and mouse charge, lyrics and the player.
+//! Headset and mouse charge, sound outputs, lyrics and the player.
 
 use lokibar_dbus::PlaybackStatus;
 
@@ -10,6 +10,7 @@ use crate::ui::{Action, MediaKey};
 
 const DEVICES: f32 = 260.0;
 const PLAYER: f32 = 100.0;
+const OUTPUTS: f32 = 44.0;
 
 pub(super) fn draw(canvas: &mut Canvas, ctx: &Ctx, regions: &mut Vec<(Area, Action)>) {
     let area = ctx.area;
@@ -18,12 +19,36 @@ pub(super) fn draw(canvas: &mut Canvas, ctx: &Ctx, regions: &mut Vec<(Area, Acti
     ctx.card(canvas, devices);
     headset(canvas, ctx, devices, regions);
     let x = area.x + DEVICES + 12.0;
-    let words = Area::new(x, area.y, area.w - DEVICES - 12.0, top);
+    let width = area.w - DEVICES - 12.0;
+    let row = Area::new(x, area.y, width, OUTPUTS);
+    outputs(canvas, ctx, row, regions);
+    let below = OUTPUTS + 8.0;
+    let words = Area::new(x, area.y + below, width, top - below);
     ctx.card(canvas, words);
     lyrics(canvas, ctx, words);
     let bar = Area::new(area.x, area.y + area.h - PLAYER, area.w, PLAYER);
     ctx.card(canvas, bar);
     player(canvas, ctx, bar, regions);
+}
+
+/// One button per output device, the current one lit.
+fn outputs(canvas: &mut Canvas, ctx: &Ctx, row: Area, regions: &mut Vec<(Area, Action)>) {
+    let sinks = &ctx.model.sinks;
+    if sinks.is_empty() {
+        return;
+    }
+    let count = sinks.len() as f32;
+    let width = (row.w - 8.0 * (count - 1.0)) / count;
+    for (at, sink) in sinks.iter().enumerate() {
+        let x = row.x + at as f32 * (width + 8.0);
+        let button = Area::new(x, row.y, width, row.h);
+        let (tint, alpha) = ctx.tint(sink.current);
+        canvas.rect(button, row.h / 2.0, tint, ctx.fade(alpha));
+        let name = canvas.text.fit(&sink.name, 12.0, width - 20.0);
+        let (cx, cy) = (x + width / 2.0, row.y + row.h / 2.0);
+        canvas.centered(&name, 12.0, cx, cy, ctx.theme.foreground, ctx.alpha);
+        regions.push((button, Action::Output(at)));
+    }
 }
 
 fn headset(canvas: &mut Canvas, ctx: &Ctx, card: Area, regions: &mut Vec<(Area, Action)>) {

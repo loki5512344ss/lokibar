@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use lokibar::sys::data::{self, Data, clips, net};
 use lokibar::sys::tools::{Special, emoji};
-use lokibar::sys::{apps::search, spawn};
+use lokibar::sys::{apps::search, audio, spawn};
 use lokibar::ui::panels::EMOJI_COLUMNS;
 use lokibar::ui::{Action, MediaKey, NetAction, Panel, Quick, Session, Tab};
 use lokibar_dbus::CloseReason;
@@ -101,6 +101,11 @@ impl App {
                 self.slide(x);
             }
             Some(Action::MuteStream(at)) => self.mute_stream(at),
+            Some(Action::Output(at)) => {
+                if let Some(id) = self.model.sinks.get(at).map(|s| s.id) {
+                    self.tasks.run(move || Data::Sinks(audio::set_default(id)));
+                }
+            }
             Some(Action::Turn) => {
                 let frame = self.model.turn;
                 self.drag = Some((index, Drag::Turn { from: x, frame }));

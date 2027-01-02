@@ -17,8 +17,7 @@ tiny-skia = "0.12"
 wayland-client = "0.31"
 
 [profile.release]
-lto = true
-codegen-units = 1
+lto = "thin"
 strip = true
 panic = "abort"
 

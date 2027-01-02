@@ -117,3 +117,16 @@ fn emoji_are_found_in_both_languages() {
     let recent = ["👋".to_owned()];
     assert_eq!(search("", 0, &recent).len(), 1);
 }
+
+#[test]
+fn outputs_skip_filters_and_mark_the_default() {
+    let dump = r#"[
+        {"id":58,"info":{"props":{"media.class":"Audio/Sink","node.name":"card","node.description":"Card"}}},
+        {"id":52,"info":{"props":{"media.class":"Audio/Sink","node.name":"hdmi","node.nick":"PL2450H"}}},
+        {"id":76,"info":{"props":{"media.class":"Audio/Sink","node.name":"fx","node.link-group":"fx"}}},
+        {"id":30,"metadata":[{"key":"default.audio.sink","value":{"name":"hdmi"}}]}
+    ]"#;
+    let sinks = lokibar::sys::audio::parse_sinks(dump);
+    let seen: Vec<_> = sinks.iter().map(|s| (s.name.as_str(), s.current)).collect();
+    assert_eq!(seen, [("PL2450H", true), ("Card", false)]);
+}

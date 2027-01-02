@@ -56,6 +56,7 @@ impl App {
                 }
                 Tab::Media => {
                     self.tasks.run(data::headset);
+                    self.tasks.run(|| Data::Sinks(audio::sinks()));
                     self.want_lyrics();
                 }
                 Tab::Day => self.want_weather(),
@@ -74,6 +75,7 @@ impl App {
         match self.model.tab {
             Tab::Home => self.tasks.run(|| Data::Streams(audio::load())),
             Tab::Media => {
+                self.tasks.run(|| Data::Sinks(audio::sinks()));
                 if let Some(dbus) = &self.dbus {
                     dbus.position();
                 }
@@ -160,6 +162,7 @@ impl App {
             // A slider being dragged outranks the reading.
             Data::Streams(streams) if self.drag.is_none() => self.model.streams = streams,
             Data::Streams(_) => {}
+            Data::Sinks(sinks) => self.model.sinks = sinks,
             Data::Keyboard(loaded) => self.kb_loaded(loaded),
         }
         self.redraw_all();
